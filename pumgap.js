@@ -3,34 +3,49 @@
 // 내 품값. 한 시간을 더 쓰면 적어도 이만큼은 더 받아야 직접 판다.
 const MY_HOUR = 20000;
 
-// 모르는 값은 0이 아니라 null이다. 답이 달라질 수 있으면 판단하지 않는다(side: null).
-function decide(direct, shop, minutes) {
-  if (direct === null || minutes === null) return { side: null, limit: null, pumgap: null };
-  const pumgap = roundTo(1000, (MY_HOUR * minutes) / 60);
-  const limit = direct - pumgap; // 업체가 이보다 더 주면 업체에 넘긴다
-  if (shop === null && limit >= 0) return { side: null, limit, pumgap };
-  return { side: direct - shop >= pumgap ? "direct" : "shop", limit, pumgap };
+// 업체에 물어보는 것도 일이다. 물어봐서 이보다 더 벌 수 없으면 묻지 않고 직접 판다.
+const WORTH_ASKING = 10000;
+
+// 그 시간의 품값. 어림이라서 천 원 단위로만 말한다.
+function pumgap(minutes) {
+  return roundTo(1000, (MY_HOUR * minutes) / 60);
+}
+
+// 직접 팔까(direct), 업체에 넘길까(shop), 업체에 물어볼까(ask).
+// 모르는 값은 0이 아니라 null이다. 업체 값(shop)을 모르면 업체가 적어 둔 최고가(most)로 따져 본다.
+function decide(direct, shop, most, minutes) {
+  if (direct === null || minutes === null) return { side: null };
+  const limit = direct - pumgap(minutes); // 업체에서 이보다 더 받아야 업체가 낫다
+  if (limit < 0) return { side: "shop", limit };
+  if (shop !== null) return { side: shop > limit ? "shop" : "direct", limit };
+  const gain = most - limit; // 물어봐서 더 벌 수 있는 돈은 많아야 이만큼
+  return { side: gain > WORTH_ASKING ? "ask" : "direct", limit, gain };
+}
+
+// 흥정할 때 받아야 하는 가장 낮은 값. 사진과 채팅은 이미 한 일이라 남은 만남만 친다.
+function lowest(direct, shop, most, meeting) {
+  return Math.min(direct, (shop ?? most) + pumgap(meeting));
 }
 
 // 스위치1은 네 가지다. word는 판매 글 제목에서 그 모델을 알아보는 말,
-// price는 START_DAY에 아래 규칙으로 계산한 값, seen은 그날 한 업체가 흠 없는 물건에 적어 둔 매입가.
+// price는 START_DAY에 아래 규칙으로 계산한 값, most는 그날 한 업체가 흠 없는 물건에 적어 둔 최고가.
 const START_DAY = "2027-01-01";
 const MODELS = {
   oled: {
     name: "OLED", word: /oled|올레드/i, hint: "뒤쪽 스탠드를 열면 HEG-001",
-    search: "닌텐도스위치 oled", price: 225000, kept: 7, all: 20, seen: 220000,
+    search: "닌텐도스위치 oled", price: 225000, kept: 7, all: 20, most: 220000,
   },
   v2: {
     name: "개선판", word: /개선/, hint: "본체 뒷면에 HAC-001(-01)",
-    search: "닌텐도스위치 배터리개선판", price: 180000, kept: 10, all: 20, seen: 150000,
+    search: "닌텐도스위치 배터리개선판", price: 180000, kept: 10, all: 20, most: 150000,
   },
   v1: {
     name: "초기형", word: /구형|초기형/, hint: "본체 뒷면에 HAC-001, 뒤에 (-01)이 없음",
-    search: "닌텐도스위치 구형", price: 145000, kept: 10, all: 20, seen: 100000,
+    search: "닌텐도스위치 구형", price: 145000, kept: 10, all: 20, most: 100000,
   },
   lite: {
     name: "라이트", word: /라이트|lite/i, hint: "본체 뒷면에 HDH-001",
-    search: "닌텐도스위치 라이트", price: 150000, kept: 11, all: 20, seen: 110000,
+    search: "닌텐도스위치 라이트", price: 150000, kept: 11, all: 20, most: 110000,
   },
 };
 const SWITCH2 = /스위치 ?2(?!\d)/;
@@ -108,5 +123,5 @@ function readWon(text) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { decide, readListings, modelOf, whyNot, middle, won, readWon };
+  module.exports = { pumgap, decide, lowest, readListings, modelOf, whyNot, middle, won, readWon };
 }

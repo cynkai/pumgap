@@ -1,21 +1,33 @@
 // node --test 로 돌린다. 여기 나오는 매물은 모두 지어낸 것이다.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { decide, readListings, modelOf, whyNot, middle, won, readWon } = require("./pumgap.js");
+const { pumgap, decide, lowest, readListings, modelOf, whyNot, middle, won, readWon } = require("./pumgap.js");
 
 test("더 받는 돈이 품값만큼은 되어야 직접 판다", () => {
-  assert.equal(decide(180000, 140000, 120).side, "direct"); // 4만 원 더 받고 2시간: 딱 시간당 2만 원
-  assert.equal(decide(180000, 141000, 120).side, "shop");
-  assert.equal(decide(180000, 200000, 0).side, "shop");
-  assert.equal(decide(180000, null, 35).pumgap, 12000); // 천 원 단위
+  assert.deepEqual([120, 60, 35, 0].map(pumgap), [40000, 20000, 12000, 0]);
+  assert.equal(decide(180000, 140000, 150000, 120).side, "direct"); // 4만 원 더 받고 2시간: 딱 시간당 2만 원
+  assert.equal(decide(180000, 141000, 150000, 120).side, "shop");
+  assert.equal(decide(180000, 200000, 150000, 0).side, "shop");
+});
+
+test("업체 값을 몰라도, 물어봐서 1만 원 넘게 벌 수 없으면 직접 판다", () => {
+  assert.deepEqual(decide(180000, null, 150000, 120), { side: "direct", limit: 140000, gain: 10000 });
+  assert.equal(decide(180000, null, 151000, 120).side, "ask");
+  assert.equal(decide(180000, null, 100000, 120).side, "direct");
 });
 
 test("모르는 값은 0이 아니다", () => {
-  assert.deepEqual(decide(180000, null, 120), { side: null, limit: 140000, pumgap: 40000 });
-  assert.equal(decide(180000, 0, 120).side, "direct");
-  assert.equal(decide(null, 150000, 120).side, null);
-  assert.equal(decide(180000, 150000, null).side, null);
-  assert.equal(decide(180000, null, 600).side, "shop"); // 업체가 얼마를 주든 답이 같으면 답한다
+  assert.equal(decide(180000, null, 190000, 120).side, "ask");
+  assert.equal(decide(180000, 0, 190000, 120).side, "direct"); // 0원은 아는 값
+  assert.equal(decide(null, 150000, 150000, 120).side, null);
+  assert.equal(decide(180000, 150000, 150000, null).side, null);
+  assert.equal(decide(180000, null, 150000, 600).side, "shop"); // 품값이 파는 값보다 크면 물어볼 것도 없다
+});
+
+test("흥정할 때는 남은 만남의 품값만 친다", () => {
+  assert.equal(lowest(180000, null, 150000, 60), 170000);
+  assert.equal(lowest(180000, 130000, 150000, 60), 150000);
+  assert.equal(lowest(225000, null, 220000, 60), 225000); // 올린 값보다 높을 수는 없다
 });
 
 test("복사한 화면에서 매물만 읽는다", () => {
