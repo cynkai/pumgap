@@ -126,6 +126,7 @@ input::-webkit-inner-spin-button { display: none; }
         <div>
           <h2><label for="offer">업체에 넘기면</label></h2>
           <p class="num"><span id="offers"></span><span id="typed"><input id="offer" inputmode="decimal" placeholder="모름"><span> 만 원</span></span></p>
+          <p class="note" id="net">택배비를 빼고 적어요</p>
           <p class="note"><a id="seen" href="https://www.thekunm.com/bbs/board.php?bo_table=nintendo" target="_blank" rel="noopener noreferrer"></a></p>
         </div>
         <div>
@@ -182,7 +183,7 @@ function glue(text) {
 function explain(r, price, shop, minutes) {
   const time = hours(minutes), limit = won(Math.max(r.limit, 0));
   if (r.side === null) {
-    return ["아직 몰라요", `업체가 ${limit}보다 더 준다고 하면 업체에, 아니면 직접 파세요.`,
+    return ["아직 몰라요", `택배비를 빼고 ${limit}보다 더 받을 수 있으면 업체에, 아니면 직접 파세요.`,
       `${won(price)}에서 ${time} 더 드는 품값 ${won(r.pumgap)}을 뺀 값이에요.`];
   }
   if (r.limit < 0) return [SIDE.shop, `${time} 더 드는 품값이 ${won(r.pumgap)}이라 파는 값보다 커요.`, ""];
@@ -194,7 +195,7 @@ function explain(r, price, shop, minutes) {
   return [SIDE.shop,
     more > 0 ? `직접 팔면 ${won(more)}을 더 받지만, ${time} 더 드는 품값이 ${won(r.pumgap)}이에요.`
       : more < 0 ? `업체가 ${won(-more)}을 더 주고 시간도 덜 들어요.` : "받는 돈은 같은데 시간이 덜 들어요.",
-    `업체가 ${limit}까지만 주면 직접 파는 쪽으로 바뀌어요.`];
+    `택배비를 빼고 ${limit}까지만 받으면 직접 파는 쪽으로 바뀌어요.`];
 }
 
 // 모델을 모를 때. 어느 쪽이든 답이 같으면 그대로 답하고, 다르면 모델부터 확인하게 한다.
@@ -203,7 +204,7 @@ function explainMaybe(results) {
   if (a.side && a.side === b.side) return [SIDE[a.side], `${nameA}이든 ${nameB}이든 답이 같아요.`, ""];
   if (a.side && b.side) return ["모델에 따라 달라요", `${nameA}이면 ${SIDE[a.side]}, ${nameB}이면 ${SIDE[b.side]}이에요.`, ""];
   return ["아직 몰라요",
-    `업체가 ${nameA}이면 ${won(Math.max(a.limit, 0))}, ${nameB}이면 ${won(Math.max(b.limit, 0))}보다 더 준다고 할 때 넘기세요.`, ""];
+    `택배비를 빼고 ${nameA}은 ${won(Math.max(a.limit, 0))}, ${nameB}은 ${won(Math.max(b.limit, 0))}보다 더 받을 수 있으면 업체에 넘기세요.`, ""];
 }
 
 function draw() {
@@ -213,7 +214,7 @@ function draw() {
   const prices = ids.map((i) => found[i].price), offers = ids.map((i) => offer[i] ?? null);
   const results = ids.map((i, n) => decide(prices[n], offers[n], minutes));
 
-  $("hint").textContent = one ? MODELS[id].hint : "아랫면 시리얼 번호가 XK로 시작하면 개선판, XA면 초기형\n스티커가 없으면 설정 → 시스템 → 시리얼 정보";
+  $("hint").textContent = one ? MODELS[id].hint : "본체 뒷면에 HAC-001(-01)이 있으면 개선판, (-01)이 없으면 초기형\n지금 볼 수 없으면 상자로 짐작해요. 배경이 빨간색이면 개선판, 흰색이면 초기형";
   $("parts").textContent = id === "lite" ? "충전기가 있어요" : "조이콘 2개, 독, 충전기가 있어요";
 
   const f = found[id];
@@ -225,7 +226,7 @@ function draw() {
 
   $("direct").textContent = fine ? range(prices) : "모름";
   $("basis").textContent = fine ? `${ago(ids.map((i) => found[i].day).sort()[0])} 부른 값의 가운데` : "";
-  $("typed").hidden = !one || !fine;
+  $("typed").hidden = $("net").hidden = !one || !fine;
   $("offers").textContent = $("typed").hidden ? (fine && !offers.includes(null) ? range(offers) : "모름") : "";
   $("seen").textContent = fine ? glue(`${ago(START_DAY)} 본 업체는 최고 ${range(ids.map((i) => MODELS[i].seen))}`) : "";
   $("time").textContent = minutes === null ? "모름" : hours(minutes);

@@ -21,11 +21,11 @@ const MODELS = {
     search: "닌텐도스위치 oled", price: 225000, kept: 7, all: 20, seen: 220000,
   },
   v2: {
-    name: "개선판", word: /개선/, hint: "아랫면 시리얼 번호가 XK로 시작",
+    name: "개선판", word: /개선/, hint: "본체 뒷면에 HAC-001(-01)",
     search: "닌텐도스위치 배터리개선판", price: 180000, kept: 10, all: 20, seen: 150000,
   },
   v1: {
-    name: "초기형", word: /구형|초기형/, hint: "아랫면 시리얼 번호가 XA로 시작",
+    name: "초기형", word: /구형|초기형/, hint: "본체 뒷면에 HAC-001, 뒤에 (-01)이 없음",
     search: "닌텐도스위치 구형", price: 145000, kept: 10, all: 20, seen: 100000,
   },
   lite: {
