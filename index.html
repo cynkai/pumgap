@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>품값: 닌텐도 스위치1</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #ecece7; --card: #ffffff; --soft: #f3f3ef; --line: #d6d6ce; --ink: #1e1f1c; --dim: #5e6059;
+  --known: #dff1e2; --known-ink: #14502a; --wait: #faecc8; --wait-ink: #644104;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141513; --card: #1d1e1b; --soft: #272824; --line: #3c3e37; --ink: #ecede7; --dim: #a5a89d;
+    --known: #17351f; --known-ink: #b4e5c0; --wait: #3b2d0d; --wait-ink: #f3d58f;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; padding: 24px 16px; background: var(--page); color: var(--ink);
+  font: 15px/1.55 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+main { max-width: 560px; margin: 0 auto; padding: 18px 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 19px; font-weight: 600; }
+h2, legend, header p, .note { font-size: 13px; font-weight: 400; color: var(--dim); }
+fieldset { min-width: 0; margin: 0; padding: 14px 0 16px; border: 0; border-top: 1px solid var(--line); }
+legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; }
+legend + * { clear: both; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible, .chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chips input { position: absolute; opacity: 0; }
+.chips span { display: block; padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.chips input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.check { display: flex; gap: 9px; align-items: center; min-height: 32px; cursor: pointer; }
+.check input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
+
+textarea {
+  display: block; width: 100%; height: 44px; margin: 8px 0; padding: 10px 12px; resize: none;
+  background: transparent; border: 1px dashed var(--dim); border-radius: 8px; color: inherit; font: inherit; font-size: 14px;
+}
+::placeholder { color: var(--dim); opacity: 1; }
+details { margin-bottom: 8px; font-size: 13px; }
+summary { cursor: pointer; color: var(--dim); }
+details ul { list-style: none; max-height: 260px; overflow: auto; margin-top: 6px; border-top: 1px solid var(--line); }
+details li { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+details li.out { color: var(--dim); }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.cards > div { padding: 11px 13px; background: var(--soft); border-radius: 8px; }
+.num > span { white-space: nowrap; }
+#hint { white-space: pre-line; }
+.num { margin: 2px 0; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cards input, .parts input {
+  padding: 1px 6px; background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  color: inherit; font: inherit; line-height: 1.3; text-align: right; appearance: textfield; -moz-appearance: textfield;
+}
+.cards input { width: 3.6em; margin-left: -7px; }
+.cards input:placeholder-shown { text-align: left; }
+.cards input:placeholder-shown:not(:focus) + span { visibility: hidden; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 2px; }
+.parts input { width: 2.9em; margin: 0 2px; }
+input::-webkit-inner-spin-button { display: none; }
+
+#answer {
+  position: sticky; bottom: 12px; padding: 14px 16px; border-radius: 10px;
+  background: var(--wait); color: var(--wait-ink); box-shadow: 0 0 0 13px var(--card);
+}
+#answer.known { background: var(--known); color: var(--known-ink); }
+#answer h2 { font-size: 20px; font-weight: 600; color: inherit; }
+#answer p { font-size: 14px; }
+
+@media (max-width: 480px) {
+  body { padding: 0; background: var(--card); }
+  main { border: 0; border-radius: 0; padding: 16px 16px 12px; }
+  textarea { height: 72px; }
+  textarea, .parts input { font-size: 16px; } /* 이보다 작으면 아이폰이 화면을 확대한다 */
+  .cards { grid-template-columns: 1fr; gap: 6px; }
+  .cards > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 8px 12px; }
+  .cards .note { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>품값</h1><p>닌텐도 스위치1</p></header>
+
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>모델</legend>
+      <div class="chips">
+        <label><input type="radio" name="model" value="oled"><span>OLED</span></label>
+        <label><input type="radio" name="model" value="v2"><span>배터리 개선판</span></label>
+        <label><input type="radio" name="model" value="v1"><span>초기형</span></label>
+        <label><input type="radio" name="model" value="lite"><span>라이트</span></label>
+        <label><input type="radio" name="model" value="dk" checked><span>모르겠어요</span></label>
+      </div>
+      <p class="note" id="hint"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>상태</legend>
+      <label class="check"><input type="checkbox" name="state" checked> 켜지고 충전돼요</label>
+      <label class="check"><input type="checkbox" name="state" checked> <span id="parts"></span></label>
+      <label class="check"><input type="checkbox" name="state" checked> 스틱과 화면이 정상이에요</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>시세</legend>
+      <p class="note"><span id="source" role="status"></span> <a id="market" target="_blank" rel="noopener noreferrer">중고나라 시세 열기</a></p>
+      <textarea id="box" aria-label="복사한 시세 화면" placeholder="열린 화면을 전체 선택해 복사한 뒤, 여기에 붙여 넣으면 다시 계산해요"></textarea>
+      <details id="used"><summary></summary><ul></ul></details>
+
+      <div class="cards">
+        <div>
+          <h2>직접 팔면</h2>
+          <p class="num" id="direct"></p>
+          <p class="note" id="basis"></p>
+        </div>
+        <div>
+          <h2><label for="offer">업체에 넘기면</label></h2>
+          <p class="num"><span id="offers"></span><span id="typed"><input id="offer" inputmode="decimal" placeholder="모름"><span> 만 원</span></span></p>
+          <p class="note"><a id="seen" href="https://www.thekunm.com/bbs/board.php?bo_table=nintendo" target="_blank" rel="noopener noreferrer"></a></p>
+        </div>
+        <div>
+          <h2>더 드는 시간</h2>
+          <p class="num" id="time"></p>
+          <p class="note" id="pumgap"></p>
+        </div>
+      </div>
+      <div class="parts">
+        <label>사진·글 <input type="number" name="minutes" min="0" step="5" value="30">분</label>
+        <label>채팅 <input type="number" name="minutes" min="0" step="5" value="30">분</label>
+        <label>만남 <input type="number" name="minutes" min="0" step="5" value="60">분</label>
+      </div>
+      <p class="note">시간은 어림한 값이에요. 실제로 걸린 만큼 고쳐 주세요.</p>
+    </fieldset>
+  </form>
+
+  <section id="answer" aria-live="polite" aria-atomic="true"><h2></h2><p></p><p></p></section>
+</main>
+
+<script src="pumgap.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const form = $("form");
+const MAYBE = ["v2", "v1"]; // "모르겠어요"일 때는 둘 다 계산해 본다
+const SIDE = { direct: "직접 파는 쪽", shop: "업체에 넘기는 쪽" };
+
+const found = {}; // 모델마다 지금 쓰는 시세
+const offer = {}; // 모델마다 업체가 준다는 값
+for (const [id, m] of Object.entries(MODELS)) found[id] = { price: m.price, kept: m.kept, all: m.all, day: START_DAY };
+
+function ago(day) {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(day + "T00:00")) / 864e5);
+  return days > 0 ? `${days}일 전` : "오늘";
+}
+
+function hours(minutes) {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return [h && `${h}시간`, (m || !h) && `${m}분`].filter(Boolean).join(" ");
+}
+
+function range(list) {
+  const low = Math.min(...list), high = Math.max(...list);
+  return low === high ? won(low) : `${won(low).replace(/ ?원$/, "")}~${won(high)}`;
+}
+
+// "4만 원"이 두 줄로 갈라지지 않게 붙인다.
+function glue(text) {
+  return text.replace(/(만|천|최고) (?=\d+[만천]|원)/g, "$1\u00a0");
+}
+
+// 모델 하나를 판단한 이유를 말로 적는다. [답, 이유, 답이 바뀌는 값]
+// 부른 값에 다 팔리지는 않으므로, 직접 팔 때는 얼마까지 깎아 줘도 되는지 알려 준다.
+function explain(r, price, shop, minutes) {
+  const time = hours(minutes), limit = won(Math.max(r.limit, 0));
+  if (r.side === null) {
+    return ["아직 몰라요", `업체가 ${limit}보다 더 준다고 하면 업체에, 아니면 직접 파세요.`,
+      `${won(price)}에서 ${time} 더 드는 품값 ${won(r.pumgap)}을 뺀 값이에요.`];
+  }
+  if (r.limit < 0) return [SIDE.shop, `${time} 더 드는 품값이 ${won(r.pumgap)}이라 파는 값보다 커요.`, ""];
+  const more = price - shop;
+  if (r.side === "direct") {
+    return [SIDE.direct, `${won(more)}을 더 받아요. ${time} 더 드는 품값은 ${won(r.pumgap)}이에요.`,
+      `깎아 주더라도 ${won(shop + r.pumgap)}은 받아야 해요.`];
+  }
+  return [SIDE.shop,
+    more > 0 ? `직접 팔면 ${won(more)}을 더 받지만, ${time} 더 드는 품값이 ${won(r.pumgap)}이에요.`
+      : more < 0 ? `업체가 ${won(-more)}을 더 주고 시간도 덜 들어요.` : "받는 돈은 같은데 시간이 덜 들어요.",
+    `업체가 ${limit}까지만 주면 직접 파는 쪽으로 바뀌어요.`];
+}
+
+// 모델을 모를 때. 어느 쪽이든 답이 같으면 그대로 답하고, 다르면 모델부터 확인하게 한다.
+function explainMaybe(results) {
+  const [a, b] = results, [nameA, nameB] = MAYBE.map((id) => MODELS[id].name);
+  if (a.side && a.side === b.side) return [SIDE[a.side], `${nameA}이든 ${nameB}이든 답이 같아요.`, ""];
+  if (a.side && b.side) return ["모델에 따라 달라요", `${nameA}이면 ${SIDE[a.side]}, ${nameB}이면 ${SIDE[b.side]}이에요.`, ""];
+  return ["아직 몰라요",
+    `업체가 ${nameA}이면 ${won(Math.max(a.limit, 0))}, ${nameB}이면 ${won(Math.max(b.limit, 0))}보다 더 준다고 할 때 넘기세요.`, ""];
+}
+
+function draw() {
+  const id = form.model.value, one = id !== "dk", ids = one ? [id] : MAYBE;
+  const fine = [...form.state].every((c) => c.checked);
+  const minutes = [...form.minutes].reduce((sum, i) => (sum === null || !/^\d+$/.test(i.value) ? null : sum + Number(i.value)), 0);
+  const prices = ids.map((i) => found[i].price), offers = ids.map((i) => offer[i] ?? null);
+  const results = ids.map((i, n) => decide(prices[n], offers[n], minutes));
+
+  $("hint").textContent = one ? MODELS[id].hint : "아랫면 시리얼 번호가 XK로 시작하면 개선판, XA면 초기형\n스티커가 없으면 설정 → 시스템 → 시리얼 정보";
+  $("parts").textContent = id === "lite" ? "충전기가 있어요" : "조이콘 2개, 독, 충전기가 있어요";
+
+  const f = found[id];
+  $("source").textContent = one ? f.said ?? `${ago(f.day)} 매물 ${f.all}개 중 ${f.kept}개로 계산했어요.`
+    : "모델을 고르면 지금 시세로 다시 계산할 수 있어요.";
+  $("market").hidden = $("box").hidden = !one;
+  if (one) $("market").href = "https://web.joongna.com/search-price/" + encodeURIComponent(MODELS[id].search);
+  showUsed(one ? f.list : null, id);
+
+  $("direct").textContent = fine ? range(prices) : "모름";
+  $("basis").textContent = fine ? `${ago(ids.map((i) => found[i].day).sort()[0])} 부른 값의 가운데` : "";
+  $("typed").hidden = !one || !fine;
+  $("offers").textContent = $("typed").hidden ? (fine && !offers.includes(null) ? range(offers) : "모름") : "";
+  $("seen").textContent = fine ? glue(`${ago(START_DAY)} 본 업체는 최고 ${range(ids.map((i) => MODELS[i].seen))}`) : "";
+  $("time").textContent = minutes === null ? "모름" : hours(minutes);
+  $("pumgap").textContent = minutes === null ? "" : `품값 ${won(results[0].pumgap)}`;
+
+  const [head, why, flip] = !fine ? ["아직 몰라요", "상태가 다르면 값도 달라져서 다시 찾아야 해요.", ""]
+    : minutes === null ? ["아직 몰라요", "더 드는 시간을 적어야 견줄 수 있어요.", ""]
+    : one ? explain(results[0], prices[0], offers[0], minutes) : explainMaybe(results);
+  const [h, p1, p2] = $("answer").children;
+  h.textContent = head; p1.textContent = glue(why); p2.textContent = glue(flip);
+  $("answer").classList.toggle("known", Object.values(SIDE).includes(head));
+}
+
+function showUsed(list, id) {
+  $("used").hidden = !list;
+  if (!list) return;
+  const rows = list.map((x) => ({ ...x, why: whyNot(x.title, id) })).sort((a, b) => !!a.why - !!b.why || b.price - a.price);
+  const out = rows.filter((x) => x.why).length;
+  $("used").children[0].textContent = `쓴 매물 ${rows.length - out}개, 뺀 매물 ${out}개 보기`;
+  $("used").children[1].replaceChildren(...rows.map((x) => {
+    const li = document.createElement("li");
+    li.className = x.why ? "out" : "";
+    li.append(...[won(x.price), x.title, x.why ?? ""].map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+    return li;
+  }));
+}
+
+function paste(text) {
+  const id = form.model.value, f = found[id], list = readListings(text);
+  const kept = list.filter((x) => !whyNot(x.title, id)), price = middle(kept.map((x) => x.price));
+  if (list.length) f.list = list;
+  if (price !== null) {
+    f.price = price;
+    f.day = new Date().toLocaleDateString("sv"); // "2027-01-01" 모양
+    f.said = `방금 붙여 넣은 매물 ${list.length}개 중 ${kept.length}개로 계산했어요.`;
+  } else if (list.length) f.said = `매물 ${list.length}개 중 쓸 만한 것이 ${kept.length}개뿐이라 값을 바꾸지 않았어요.`;
+  else f.said = "매물을 찾지 못해서 값을 바꾸지 않았어요. 시세 화면을 전체 선택해 복사해 주세요.";
+}
+
+form.addEventListener("submit", (e) => e.preventDefault());
+form.addEventListener("input", (e) => {
+  if (e.target === $("box") && $("box").value) { paste($("box").value); $("box").value = ""; }
+  if (e.target === $("offer")) offer[form.model.value] = readWon($("offer").value);
+  if (e.target.name === "model") $("offer").value = offer[form.model.value] == null ? "" : offer[form.model.value] / 10000;
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
