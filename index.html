@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>품값: 닌텐도 스위치1</title>
+<title>품값: 직접 팔까, 업체에 넘길까</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -34,7 +34,8 @@ legend + * { clear: both; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible, .chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips + .note { margin-top: 10px; }
 .chips input { position: absolute; opacity: 0; }
 .chips span { display: block; padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .chips input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--card); }
@@ -55,7 +56,7 @@ details li.out { color: var(--dim); }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .cards > div { padding: 11px 13px; background: var(--soft); border-radius: 8px; }
 .num > span { white-space: nowrap; }
-#hint { white-space: pre-line; }
+#hint, #answer p { white-space: pre-line; }
 .num { margin: 2px 0; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cards input, .parts input {
   padding: 1px 6px; background: var(--card); border: 1px solid var(--line); border-radius: 6px;
@@ -89,26 +90,23 @@ input::-webkit-inner-spin-button { display: none; }
 </head>
 <body>
 <main>
-  <header><h1>품값</h1><p>닌텐도 스위치1</p></header>
+  <header><h1>품값</h1><p>직접 팔까, 업체에 넘길까</p></header>
 
   <form id="form" autocomplete="off">
     <fieldset>
+      <legend>기기</legend>
+      <div class="chips" id="devices"></div>
+    </fieldset>
+
+    <fieldset>
       <legend>모델</legend>
-      <div class="chips">
-        <label><input type="radio" name="model" value="oled"><span>OLED</span></label>
-        <label><input type="radio" name="model" value="v2"><span>배터리 개선판</span></label>
-        <label><input type="radio" name="model" value="v1"><span>초기형</span></label>
-        <label><input type="radio" name="model" value="lite"><span>라이트</span></label>
-        <label><input type="radio" name="model" value="dk" checked><span>모르겠어요</span></label>
-      </div>
+      <div class="chips" id="models"></div>
       <p class="note" id="hint"></p>
     </fieldset>
 
     <fieldset>
       <legend>상태</legend>
-      <label class="check"><input type="checkbox" name="state" checked> 켜지고 충전돼요</label>
-      <label class="check"><input type="checkbox" name="state" checked> <span id="parts"></span></label>
-      <label class="check"><input type="checkbox" name="state" checked> 스틱과 화면이 정상이에요</label>
+      <div id="states"></div>
     </fieldset>
 
     <fieldset>
@@ -127,7 +125,7 @@ input::-webkit-inner-spin-button { display: none; }
           <h2><label for="offer">업체에 넘기면</label></h2>
           <p class="num"><span id="offers"></span><span id="typed"><input id="offer" inputmode="decimal" placeholder="모름"><span> 만 원</span></span></p>
           <p class="note" id="net">택배비를 빼고 적어요</p>
-          <p class="note"><a id="seen" href="https://www.thekunm.com/bbs/board.php?bo_table=nintendo" target="_blank" rel="noopener noreferrer"></a></p>
+          <p class="note"><a id="seen" target="_blank" rel="noopener noreferrer"></a></p>
         </div>
         <div>
           <h2>더 드는 시간</h2>
@@ -148,15 +146,35 @@ input::-webkit-inner-spin-button { display: none; }
 </main>
 
 <script src="pumgap.js"></script>
+<script src="devices.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const form = $("form");
-const MAYBE = ["v2", "v1"]; // "모르겠어요"일 때는 둘 다 계산해 본다
-const SIDE = { direct: "직접 파는 쪽", shop: "업체에 넘기는 쪽", ask: "업체에 물어볼 만해요" };
+const SIDE = { direct: "직접 파는 쪽", shop: "업체에 넘기는 쪽", null: "아직 모름" };
 
-const found = {}; // 모델마다 지금 쓰는 시세
-const offer = {}; // 모델마다 업체가 준다는 값
-for (const [id, m] of Object.entries(MODELS)) found[id] = { price: m.price, kept: m.kept, all: m.all, day: START_DAY };
+// 모델마다 지금 쓰는 시세(found)와 업체가 준다는 값(offer)을 함께 들고 다닌다.
+for (const d of Object.values(DEVICES)) {
+  for (const m of Object.values(d.models)) Object.assign(m, { found: { price: m.price, kept: m.kept, all: m.all, day: FOUND_DAY }, offer: null });
+}
+
+function make(tag, props, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+}
+
+function chips(box, name, options, checked) {
+  box.replaceChildren(...options.map(([value, text]) =>
+    make("label", {}, make("input", { type: "radio", name, value, checked: value === checked }), make("span", { textContent: text }))));
+}
+
+// 기기를 고르면 모델과 상태 질문을 그 기기 것으로 바꾼다.
+function showDevice() {
+  const device = DEVICES[form.device.value];
+  chips($("models"), "model", [...Object.entries(device.models).map(([id, m]) => [id, m.chip ?? m.name]), ["dk", "모르겠어요"]], "dk");
+  $("states").replaceChildren(...device.state.map(() =>
+    make("label", { className: "check" }, make("input", { type: "checkbox", name: "state", checked: true }), make("span"))));
+}
 
 function ago(day) {
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(day + "T00:00")) / 864e5);
@@ -179,103 +197,107 @@ function glue(text) {
 }
 
 // 모델 하나의 답을 말로 적는다. [답, 이유, 덧붙이는 말]
-function explain(r, direct, shop, most, minutes, meeting) {
-  const time = hours(minutes), worth = won(pumgap(minutes));
+function explain(r, m, minutes, meeting) {
+  const direct = m.found.price, shop = m.offer, time = hours(minutes), worth = won(pumgap(minutes));
+  if (r.side === null) {
+    return ["아직 몰라요",
+      direct === null ? "쓸 만한 매물이 적어서 시세를 알 수 없어요." : `부른 값 ${won(direct)}이 업체 최고가보다 낮아서 믿기 어려워요.`,
+      `${won(r.need)}은 받을 수 있으면 직접, 아니면 업체에 넘기세요.`];
+  }
   if (r.limit < 0) return [SIDE.shop, `${time} 더 드는 품값이 ${worth}이라 파는 값보다 커요.`, ""];
 
   const limit = won(r.limit), more = direct - shop;
-  if (r.side === "ask") {
-    return [SIDE.ask, `업체가 최고가를 주면 ${won(r.gain)}을 더 벌어요.`,
-      `택배비를 빼고 ${limit}보다 더 받을 수 있으면 업체에, 아니면 직접 파세요.`];
-  }
   if (r.side === "shop") {
     return [SIDE.shop,
-      more > 0 ? `직접 팔면 ${won(more)}을 더 받지만, ${time} 더 드는 품값이 ${worth}이에요.`
-        : more < 0 ? `업체가 ${won(-more)}을 더 주고 시간도 덜 들어요.` : "받는 돈은 같은데 시간이 덜 들어요.",
-      `택배비를 빼고 ${limit}까지만 받으면 직접 파는 쪽으로 바뀌어요.`];
+      shop === null ? `업체가 최고가를 주면 ${won(r.gain)}을 더 벌어요.`
+        : more > 0 ? `직접 팔면 ${won(more)}을 더 받지만, ${time} 더 드는 품값이 ${worth}이에요.`
+          : more < 0 ? `업체가 ${won(-more)}을 더 주고 시간도 덜 들어요.` : "받는 돈은 같은데 시간이 덜 들어요.",
+      `택배비를 빼고 ${limit}까지만 준다고 하면 그때는 직접 파세요.`];
   }
   return [SIDE.direct,
     shop !== null ? `${won(more)}을 더 받아요. ${time} 더 드는 품값은 ${worth}이에요.`
       : r.gain > 0 ? `업체가 최고가를 줘도 ${won(r.gain)} 더 버는 정도라, 물어볼 것 없어요.`
         : "업체가 최고가를 줘도 직접 파는 것보다 낫지 않아요.",
-    `깎아 주더라도 ${won(lowest(direct, shop, most, meeting))}은 받아야 해요.`];
+    `깎아 주더라도 ${won(lowest(direct, shop, m.most, meeting))}은 받아야 해요.`];
 }
 
-// 모델을 모를 때. 두 모델의 답이 같으면 그대로 답하고, 다르면 나란히 보여 준다.
-function explainMaybe([a, b], prices) {
-  const [nameA, nameB] = MAYBE.map((id) => MODELS[id].name);
-  if (a.side !== b.side) return ["모델에 따라 달라요", `${nameA}: ${SIDE[a.side]}`, `${nameB}: ${SIDE[b.side]}`];
-  return [SIDE[a.side], `${nameA}이든 ${nameB}이든 답이 같아요.`,
-    a.side === "direct" ? `올릴 값만 달라요. ${nameA}은 ${won(prices[0])}, ${nameB}은 ${won(prices[1])}이에요.` : ""];
+// 모델을 모를 때. 답이 모두 같으면 그대로 답하고, 갈리면 답마다 모델을 모아 보여 준다.
+function explainAll(results, models) {
+  const groups = {};
+  results.forEach((r, i) => (groups[SIDE[r.side]] ??= []).push(models[i]));
+  const labels = Object.keys(groups), names = (list) => list.map((m) => m.name).join(", ");
+  if (labels.length > 1) return ["모델에 따라 달라요", labels.map((l) => `${l}: ${names(groups[l])}`).join("\n"), ""];
+  return [labels[0], `${names(models)} 모두 답이 같아요.`,
+    labels[0] === SIDE.direct ? `올릴 값은 ${models.map((m) => `${m.name} ${won(m.found.price)}`).join(", ")}이에요.` : ""];
 }
 
 function draw() {
-  const id = form.model.value, one = id !== "dk", ids = one ? [id] : MAYBE;
+  const device = DEVICES[form.device.value], one = form.model.value !== "dk";
+  const models = one ? [device.models[form.model.value]] : device.unsure.models.map((id) => device.models[id]), m = models[0];
   const fine = [...form.state].every((c) => c.checked);
   const minutes = [...form.minutes].reduce((sum, i) => (sum === null || !/^\d+$/.test(i.value) ? null : sum + Number(i.value)), 0);
-  const prices = ids.map((i) => found[i].price), offers = ids.map((i) => offer[i] ?? null);
-  const most = ids.map((i) => MODELS[i].most), meeting = Number(form.minutes[2].value);
-  const results = ids.map((i, n) => decide(prices[n], offers[n], most[n], minutes));
+  const results = models.map((x) => decide(x.found.price, x.offer, x.most, minutes));
 
-  $("hint").textContent = one ? MODELS[id].hint : "본체 뒷면에 HAC-001(-01)이 있으면 개선판, (-01)이 없으면 초기형\n지금 볼 수 없으면 상자로 짐작해요. 배경이 빨간색이면 개선판, 흰색이면 초기형";
-  $("parts").textContent = id === "lite" ? "충전기가 있어요" : "조이콘 2개, 독, 충전기가 있어요";
+  $("hint").textContent = one ? m.hint : device.unsure.hint;
+  [...$("states").querySelectorAll("span")].forEach((e, i) => { e.textContent = (one && i === 1 && m.parts) || device.state[i]; });
 
-  const f = found[id];
-  $("source").textContent = one ? f.said ?? `${ago(f.day)} 매물 ${f.all}개 중 ${f.kept}개로 계산했어요.`
-    : "모델을 고르면 지금 시세로 다시 계산할 수 있어요.";
+  $("source").textContent = !one ? "모델을 고르면 지금 시세로 다시 계산할 수 있어요."
+    : m.found.said ?? `${ago(m.found.day)} 매물 ${m.found.all}개 중 ${m.found.price === null ? `쓸 만한 것이 ${m.found.kept}개뿐이었어요.` : `${m.found.kept}개로 계산했어요.`}`;
   $("market").hidden = $("box").hidden = !one;
-  if (one) $("market").href = "https://web.joongna.com/search-price/" + encodeURIComponent(MODELS[id].search);
-  showUsed(one ? f.list : null, id);
+  if (one) $("market").href = "https://web.joongna.com/search-price/" + encodeURIComponent(m.search);
+  showUsed(one ? m.found.list : null);
 
-  $("direct").textContent = fine ? range(prices) : "모름";
-  $("basis").textContent = fine ? `${ago(ids.map((i) => found[i].day).sort()[0])} 부른 값의 가운데` : "";
+  const known = models.map((x) => trusted(x.found.price, x.offer, x.most)).filter((p) => p !== null), offers = models.map((x) => x.offer);
+  $("direct").textContent = fine && known.length ? range(known) : "모름";
+  $("basis").textContent = fine && known.length ? `${ago(models.map((x) => x.found.day).sort()[0])} 부른 값의 가운데` : "";
   $("typed").hidden = $("net").hidden = !one || !fine;
   $("offers").textContent = $("typed").hidden ? (fine && !offers.includes(null) ? range(offers) : "모름") : "";
-  $("seen").textContent = fine ? glue(`${ago(START_DAY)} 본 업체는 최고 ${range(most)}`) : "";
+  $("seen").textContent = fine ? glue(`${ago(FOUND_DAY)} 본 업체는 최고 ${range(models.map((x) => x.most))}`) : "";
+  $("seen").href = SHOP + (one ? m : device.unsure).page;
   $("time").textContent = minutes === null ? "모름" : hours(minutes);
   $("worth").textContent = minutes === null ? "" : `품값 ${won(pumgap(minutes))}`;
 
   const [head, why, flip] = !fine ? ["아직 몰라요", "상태가 다르면 값도 달라져서 다시 찾아야 해요.", ""]
     : minutes === null ? ["아직 몰라요", "더 드는 시간을 적어야 견줄 수 있어요.", ""]
-    : one ? explain(results[0], prices[0], offers[0], most[0], minutes, meeting) : explainMaybe(results, prices);
+    : one ? explain(results[0], m, minutes, Number(form.minutes[2].value)) : explainAll(results, models);
   const [h, p1, p2] = $("answer").children;
   h.textContent = head; p1.textContent = glue(why); p2.textContent = glue(flip);
   $("answer").classList.toggle("known", head === SIDE.direct || head === SIDE.shop);
 }
 
-function showUsed(list, id) {
+function showUsed(list) {
   $("used").hidden = !list;
   if (!list) return;
-  const rows = list.map((x) => ({ ...x, why: whyNot(x.title, id) })).sort((a, b) => !!a.why - !!b.why || b.price - a.price);
-  const out = rows.filter((x) => x.why).length;
+  const rows = [...list].sort((a, b) => !!a.why - !!b.why || b.price - a.price), out = rows.filter((x) => x.why).length;
   $("used").children[0].textContent = `쓴 매물 ${rows.length - out}개, 뺀 매물 ${out}개 보기`;
-  $("used").children[1].replaceChildren(...rows.map((x) => {
-    const li = document.createElement("li");
-    li.className = x.why ? "out" : "";
-    li.append(...[won(x.price), x.title, x.why ?? ""].map((t) => Object.assign(document.createElement("span"), { textContent: t })));
-    return li;
-  }));
+  $("used").children[1].replaceChildren(...rows.map((x) =>
+    make("li", { className: x.why ? "out" : "" }, ...[won(x.price), x.title, x.why ?? ""].map((t) => make("span", { textContent: t })))));
 }
 
 function paste(text) {
-  const id = form.model.value, f = found[id], list = readListings(text);
-  const kept = list.filter((x) => !whyNot(x.title, id)), price = middle(kept.map((x) => x.price));
-  if (list.length) f.list = list;
+  const device = DEVICES[form.device.value], f = device.models[form.model.value].found;
+  const { list, all, kept, price } = tidy(text, device, form.model.value);
+  if (all) f.list = list;
   if (price !== null) {
     f.price = price;
     f.day = new Date().toLocaleDateString("sv"); // "2027-01-01" 모양
-    f.said = `방금 붙여 넣은 매물 ${list.length}개 중 ${kept.length}개로 계산했어요.`;
-  } else if (list.length) f.said = `매물 ${list.length}개 중 쓸 만한 것이 ${kept.length}개뿐이라 값을 바꾸지 않았어요.`;
+    f.said = `방금 붙여 넣은 매물 ${all}개 중 ${kept}개로 계산했어요.`;
+  } else if (all) f.said = `매물 ${all}개 중 쓸 만한 것이 ${kept}개뿐이라 값을 바꾸지 않았어요.`;
   else f.said = "매물을 찾지 못해서 값을 바꾸지 않았어요. 시세 화면을 전체 선택해 복사해 주세요.";
 }
 
 form.addEventListener("submit", (e) => e.preventDefault());
 form.addEventListener("input", (e) => {
+  if (e.target.name === "device") showDevice();
+  const m = DEVICES[form.device.value].models[form.model.value]; // "모르겠어요"면 undefined
   if (e.target === $("box") && $("box").value) { paste($("box").value); $("box").value = ""; }
-  if (e.target === $("offer")) offer[form.model.value] = readWon($("offer").value);
-  if (e.target.name === "model") $("offer").value = offer[form.model.value] == null ? "" : offer[form.model.value] / 10000;
+  if (e.target === $("offer")) m.offer = readWon($("offer").value);
+  else $("offer").value = m && m.offer !== null ? m.offer / 10000 : "";
   draw();
 });
+
+chips($("devices"), "device", Object.entries(DEVICES).map(([id, d]) => [id, d.name]), "switch1");
+showDevice();
 draw();
 </script>
 </body>
