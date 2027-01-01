@@ -185,7 +185,7 @@ function explain(r, direct, shop, most, minutes, meeting) {
 
   const limit = won(r.limit), more = direct - shop;
   if (r.side === "ask") {
-    return [SIDE.ask, `업체가 최고가를 주면 ${won(r.gain)}을 더 벌어요.`,
+    return [SIDE.ask, `업체가 최고가를 주면 ${won(r.gain)}을 더 벌어요. 다만 그 값은 확인되지 않았어요.`,
       `택배비를 빼고 ${limit}보다 더 받을 수 있으면 업체에, 아니면 직접 파세요.`];
   }
   if (r.side === "shop") {
